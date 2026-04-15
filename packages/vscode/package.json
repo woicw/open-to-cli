@@ -1,0 +1,52 @@
+{
+  "name": "open-to-cli-vscode",
+  "displayName": "Open to CLI",
+  "description": "Open an external terminal at the current project running an AI CLI",
+  "version": "0.3.6",
+  "publisher": "woic",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "openToCli.launch",      "title": "Open to CLI: Launch",           "icon": { "light": "resources/icon-light.svg", "dark": "resources/icon-dark.svg" } },
+      { "command": "openToCli.configure",   "title": "Open to CLI: Configure" },
+      { "command": "openToCli.openConfig",  "title": "Open to CLI: Open Config File" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "openToCli.launch", "group": "navigation", "when": "resourceScheme == file" }
+      ]
+    },
+    "configuration": {
+      "title": "Open to CLI",
+      "properties": {
+        "openToCli.configPath": { "type": "string", "default": "", "description": "Path to config.json (empty = ~/.config/open-to-cli/config.json)" },
+        "openToCli.passFile": {
+          "type": "string",
+          "enum": ["auto", "always", "never"],
+          "default": "auto",
+          "description": "Pass the active file to the AI CLI. 'auto' uses the value from config.json; 'always'/'never' override it."
+        },
+        "openToCli.terminal": { "type": "string", "default": "", "description": "Override defaultTerminal from config.json (empty = use config)" },
+        "openToCli.agent":    { "type": "string", "default": "", "description": "Override defaultAgent from config.json (empty = use config)" }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies",
+    "test": "echo 'manual smoke via F5'"
+  },
+  "dependencies": {
+    "@open-to-cli/cli": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.5.0"
+  }
+}

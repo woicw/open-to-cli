@@ -1,0 +1,88 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "open-to-cli",
+  "title": "Open to CLI",
+  "description": "Open a recent VSCode project in your configured terminal with an AI CLI",
+  "icon": "command-icon.png",
+  "author": "woic",
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "open-to-cli",
+      "title": "Open to CLI",
+      "subtitle": "Recent Projects",
+      "description": "List recent VSCode projects and launch terminal with AI CLI",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "terminal",
+      "title": "Terminal",
+      "description": "Override default terminal (empty = use config.json)",
+      "type": "dropdown",
+      "required": false,
+      "default": "",
+      "data": [
+        { "title": "Use config.json default", "value": "" },
+        { "title": "Ghostty", "value": "ghostty" },
+        { "title": "Ghostty (Tab)", "value": "ghostty-tab" },
+        { "title": "Ghostty (Split)", "value": "ghostty-split" },
+        { "title": "iTerm", "value": "iterm" },
+        { "title": "iTerm (Tab)", "value": "iterm-tab" },
+        { "title": "Kitty", "value": "kitty" },
+        { "title": "WezTerm", "value": "wezterm" },
+        { "title": "Terminal.app", "value": "terminal" }
+      ]
+    },
+    {
+      "name": "agent",
+      "title": "Agent",
+      "description": "Override default AI CLI agent (empty = use config.json)",
+      "type": "dropdown",
+      "required": false,
+      "default": "",
+      "data": [
+        { "title": "Use config.json default", "value": "" },
+        { "title": "Claude", "value": "claude" },
+        { "title": "Codex", "value": "codex" }
+      ]
+    },
+    {
+      "name": "vscodeVariant",
+      "title": "VSCode Variant",
+      "description": "Which VSCode variant to read recent projects from",
+      "type": "dropdown",
+      "required": false,
+      "default": "Code",
+      "data": [
+        { "title": "VS Code", "value": "Code" },
+        { "title": "VS Code Insiders", "value": "Code - Insiders" },
+        { "title": "Cursor", "value": "Cursor" }
+      ]
+    },
+    {
+      "name": "configPath",
+      "title": "Config Path",
+      "description": "Custom path to open-to-cli config.json (empty = default)",
+      "type": "textfield",
+      "required": false,
+      "default": ""
+    }
+  ],
+  "dependencies": {
+    "@open-to-cli/cli": "workspace:*",
+    "@raycast/api": "^1.87.0",
+    "sql.js": "^1.11.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^1.0.11",
+    "@types/node": "^20.12.0",
+    "typescript": "^5.5.0"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint"
+  }
+}
