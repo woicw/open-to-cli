@@ -75,7 +75,7 @@ describe("renderLaunch (applescript mode)", () => {
     expect(r.kind).toBe("applescript");
     if (r.kind !== "applescript") throw new Error("unreachable");
     expect(r.script).toContain('initial working directory of cfg to "/tmp/my proj"');
-    expect(r.script).toContain('set command of cfg to "sh -c \\"trap \'\' INT; (trap - INT; claude); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""');
+    expect(r.script).toContain('set command of cfg to "sh -c \\"trap \'\' INT; (trap - INT; \\\\\\"\\\\$0\\\\\\" -ilc \'claude\'); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""');
     expect(r.script).toContain("split focused terminal of selected tab of front window direction right with configuration cfg");
     expect(r.script).not.toContain("input text");
     expect(r.script).not.toContain("delay ");
@@ -88,7 +88,7 @@ describe("renderLaunch (applescript mode)", () => {
     expect(r.kind).toBe("applescript");
     if (r.kind !== "applescript") throw new Error("unreachable");
     expect(r.script).toContain('initial working directory of cfg to "/p"');
-    expect(r.script).toContain('set command of cfg to "sh -c \\"trap \'\' INT; (trap - INT; claude); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""');
+    expect(r.script).toContain('set command of cfg to "sh -c \\"trap \'\' INT; (trap - INT; \\\\\\"\\\\$0\\\\\\" -ilc \'claude\'); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""');
     expect(r.script).toContain("new tab in front window with configuration cfg");
     expect(r.script).not.toContain("input text");
   });
@@ -102,7 +102,7 @@ describe("renderLaunch (applescript mode)", () => {
       terminal: "ghostty-split", agent: "claude", cwd: "/p", file: "/p/a b.ts", passFile: true,
     });
     if (r.kind !== "applescript") throw new Error("unreachable");
-    expect(r.script).toContain(`set command of cfg to "sh -c \\"trap '' INT; (trap - INT; claude '/p/a b.ts'); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""`);
+    expect(r.script).toContain(`set command of cfg to "sh -c \\"trap '' INT; (trap - INT; \\\\\\"\\\\$0\\\\\\" -ilc 'claude '\\\\''/p/a b.ts'\\\\'''); exec \\\\\\"\\\\$0\\\\\\" -il\\" \\"$SHELL\\""`);
   });
 
   it("iterm renders do script (no race)", () => {

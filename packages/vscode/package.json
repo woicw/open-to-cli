@@ -2,7 +2,7 @@
   "name": "open-to-cli-vscode",
   "displayName": "Open to CLI",
   "description": "Open an external terminal at the current project running an AI CLI",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "publisher": "woic",
   "engines": { "vscode": "^1.90.0" },
   "main": "./dist/extension.js",

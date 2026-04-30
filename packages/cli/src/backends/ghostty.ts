@@ -1,16 +1,24 @@
 import type { TerminalBackend, LaunchMode, LaunchContext } from "./types.js";
 import { applescriptEscape, shellEscapeValue } from "./types.js";
 
+function shSingleQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
 function buildScript(mode: LaunchMode, ctx: LaunchContext): string {
   const cwd = applescriptEscape(ctx.cwd);
   // Ghostty invokes the `command` property via `bash -c "exec -l <command>"`.
   // Trampoline: parent sh ignores SIGINT (so Ctrl+C against the agent doesn't
   // kill the sh before it can drop into a shell); a subshell resets SIGINT to
-  // default and runs the agent; then parent sh exec's into the user's
-  // login+interactive shell. $SHELL is expanded by outer bash and passed as
-  // $0 to the inner sh; $0 is escaped so bash doesn't expand it first.
+  // default and runs the agent through the user's interactive login shell so
+  // PATH additions from rc files (nvm, pnpm, brew shellenv, …) are sourced
+  // before the agent binary is looked up; then the parent sh exec's into
+  // another login+interactive shell so the user can keep working after the
+  // agent exits. $SHELL is expanded by outer bash and passed as $0 to the
+  // inner sh; $0 is escaped so bash doesn't expand it first.
+  const quoted = shSingleQuote(ctx.cmd);
   const trampoline =
-    `sh -c "trap '' INT; (trap - INT; ${ctx.cmd}); exec \\"\\$0\\" -il" "$SHELL"`;
+    `sh -c "trap '' INT; (trap - INT; \\"\\$0\\" -ilc ${quoted}); exec \\"\\$0\\" -il" "$SHELL"`;
   const cmd = applescriptEscape(trampoline);
 
   const header =
