@@ -14,17 +14,26 @@ const VARIANT_DIRS: Record<string, string> = {
   "Cursor": "Cursor",
 };
 
-function dbPath(variant: string): string {
+// VSCode ~1.110 moved `history.recentlyOpenedPathsList` out of
+// <userData>/User/globalStorage/state.vscdb into a separate shared-storage DB
+// owned by the new ApplicationSharedStorageMain (productService.sharedDataFolderName
+// under $HOME, e.g. ~/.vscode-shared/sharedStorage/state.vscdb on stable).
+// Forks like Cursor lag behind, so we try the new path first and fall back to
+// the legacy globalStorage location.
+const SHARED_DIRS: Record<string, string> = {
+  "Code": ".vscode-shared",
+  "Code - Insiders": ".vscode-insiders-shared",
+  "Cursor": ".cursor-shared",
+};
+
+function dbCandidates(variant: string): string[] {
+  const home = homedir();
   const dir = VARIANT_DIRS[variant] ?? "Code";
-  return join(
-    homedir(),
-    "Library",
-    "Application Support",
-    dir,
-    "User",
-    "globalStorage",
-    "state.vscdb",
-  );
+  const sharedDir = SHARED_DIRS[variant] ?? ".vscode-shared";
+  return [
+    join(home, sharedDir, "sharedStorage", "state.vscdb"),
+    join(home, "Library", "Application Support", dir, "User", "globalStorage", "state.vscdb"),
+  ];
 }
 
 function fileUriToPath(uri: string): string | null {
@@ -36,33 +45,39 @@ function fileUriToPath(uri: string): string | null {
   }
 }
 
-export async function getRecentProjects(variant: string): Promise<RecentProject[]> {
-  const path = dbPath(variant);
-  if (!existsSync(path)) return [];
-
+async function readEntries(path: string): Promise<Array<{ folderUri?: string; fileUri?: string }> | null> {
+  if (!existsSync(path)) return null;
   const buffer = readFileSync(path);
   const SQL = await initSqlJs();
   const db = new SQL.Database(buffer);
-
   try {
     const result = db.exec(
-      "SELECT value FROM ItemTable WHERE key = 'history.recentlyOpenedPathsList'"
+      "SELECT value FROM ItemTable WHERE key = 'history.recentlyOpenedPathsList'",
     );
-    if (!result.length || !result[0].values.length) return [];
-
+    if (!result.length || !result[0].values.length) return null;
     const raw = result[0].values[0][0] as string;
     const parsed = JSON.parse(raw) as { entries: Array<{ folderUri?: string; fileUri?: string }> };
-
-    const projects: RecentProject[] = [];
-    for (const entry of parsed.entries) {
-      if (!entry.folderUri) continue;
-      const localPath = fileUriToPath(entry.folderUri);
-      if (!localPath || !existsSync(localPath)) continue;
-      const name = localPath.split("/").pop() ?? localPath;
-      projects.push({ name, path: localPath });
-    }
-    return projects;
+    return parsed.entries ?? [];
   } finally {
     db.close();
   }
+}
+
+export async function getRecentProjects(variant: string): Promise<RecentProject[]> {
+  let entries: Array<{ folderUri?: string; fileUri?: string }> | null = null;
+  for (const path of dbCandidates(variant)) {
+    entries = await readEntries(path);
+    if (entries && entries.length) break;
+  }
+  if (!entries) return [];
+
+  const projects: RecentProject[] = [];
+  for (const entry of entries) {
+    if (!entry.folderUri) continue;
+    const localPath = fileUriToPath(entry.folderUri);
+    if (!localPath || !existsSync(localPath)) continue;
+    const name = localPath.split("/").pop() ?? localPath;
+    projects.push({ name, path: localPath });
+  }
+  return projects;
 }
