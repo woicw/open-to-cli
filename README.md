@@ -57,6 +57,7 @@ Built-in presets (each supports one or more launch modes):
 | Preset | Modes | Notes |
 |--------|-------|-------|
 | `ghostty` | window, tab, split | AppleScript for tab/split; CLI for window |
+| `otty` | window, tab, split | `otty` control CLI; tab/split need a running window |
 | `iterm` | window, tab | AppleScript |
 | `kitty` | window | CLI |
 | `wezterm` | window | CLI |

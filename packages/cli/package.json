@@ -1,6 +1,6 @@
 {
   "name": "@open-to-cli/cli",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "Open a configured terminal at the current project and run a configured AI CLI",
   "type": "module",
   "bin": {

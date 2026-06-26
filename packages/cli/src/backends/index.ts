@@ -5,6 +5,7 @@ import { kittyBackend } from "./kitty.js";
 import { weztermBackend } from "./wezterm.js";
 import { itermBackend } from "./iterm.js";
 import { terminalAppBackend } from "./terminalApp.js";
+import { ottyBackend } from "./otty.js";
 
 export type { TerminalBackend, LaunchMode, LaunchContext } from "./types.js";
 
@@ -14,14 +15,21 @@ const BACKENDS: Record<string, TerminalBackend> = {
   wezterm: weztermBackend,
   iterm: itermBackend,
   terminal: terminalAppBackend,
+  otty: ottyBackend,
 };
 
 // Legacy command templates for CLI modes — used by the wizard so that accepting
 // a full-path fallback can be persisted as a user override in config.terminals.
+// Keyed by terminal key (window-mode key equals the backend id). Otty is fully
+// CLI-driven, so each of its modes has a template; AppleScript-only modes are
+// absent and fall through to the applescript stub below.
 const LEGACY_CLI_TEMPLATES: Record<string, string> = {
   ghostty: "ghostty --working-directory={cwd} -e {agent_cmd}",
   kitty: "kitty --directory={cwd} {agent_cmd}",
   wezterm: "wezterm start --cwd {cwd} -- {agent_cmd}",
+  otty: "otty open {cwd} --command {agent_cmd} && open -a Otty",
+  "otty-tab": "(otty tab new --cwd {cwd} --command {agent_cmd} || otty open {cwd} --command {agent_cmd}) && open -a Otty",
+  "otty-split": "(otty pane split --direction right --cwd {cwd} --command {agent_cmd} || otty open {cwd} --command {agent_cmd}) && open -a Otty",
 };
 
 export function resolveTerminal(
@@ -53,9 +61,7 @@ export function knownTerminalKeys(): string[] {
 export function legacyEntryFor(key: string): TerminalEntry | null {
   const resolved = resolveTerminal(key);
   if (!resolved) return null;
-  const { backend, mode } = resolved;
-  if (mode === "window" && LEGACY_CLI_TEMPLATES[backend.id]) {
-    return { command: LEGACY_CLI_TEMPLATES[backend.id] };
-  }
+  const tpl = LEGACY_CLI_TEMPLATES[key];
+  if (tpl) return { command: tpl };
   return { type: "applescript", script: "" };
 }

@@ -33,6 +33,11 @@ const APP_FALLBACKS: Record<string, AppFallback> = {
     system: "/Applications/kitty.app/Contents/MacOS/kitty",
     userSub: "Applications/kitty.app/Contents/MacOS/kitty",
   },
+  // The `otty` command resolves to the bundle's otty-cli when not on PATH.
+  otty: {
+    system: "/Applications/Otty.app/Contents/MacOS/otty-cli",
+    userSub: "Applications/Otty.app/Contents/MacOS/otty-cli",
+  },
 };
 
 function defaultWhich(bin: string): string | null {

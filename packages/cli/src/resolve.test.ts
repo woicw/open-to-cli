@@ -63,6 +63,20 @@ describe("resolveTerminalBinary", () => {
     });
   });
 
+  it("otty falls back to the Otty.app bundle's otty-cli", () => {
+    const entry: TerminalEntry = { command: "otty open {cwd} --command {agent_cmd}" };
+    const r = resolveTerminalBinary(entry, "otty", {
+      ...darwin,
+      which: () => null,
+      existsSync: (p) => p === "/Applications/Otty.app/Contents/MacOS/otty-cli",
+      homedir: () => "/Users/x",
+    });
+    expect(r).toEqual({
+      status: "fallback",
+      path: "/Applications/Otty.app/Contents/MacOS/otty-cli",
+    });
+  });
+
   it("missing when nothing found", () => {
     const entry: TerminalEntry = { command: "ghostty --foo" };
     const r = resolveTerminalBinary(entry, "ghostty", {

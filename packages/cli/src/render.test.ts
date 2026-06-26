@@ -61,6 +61,38 @@ describe("renderLaunch (shell mode)", () => {
     });
     expect(r).toEqual({ kind: "shell", cmd: `wezterm start --cwd /p -- claude` });
   });
+
+  it("renders otty window via control CLI, agent cmd as one --command token, then activates", () => {
+    const r = renderLaunch(DEFAULT_CONFIG, {
+      terminal: "otty", agent: "claude", cwd: "/p x", file: undefined, passFile: true,
+    });
+    expect(r).toEqual({ kind: "shell", cmd: `otty open '/p x' --command claude && open -a Otty` });
+  });
+
+  it("renders otty-tab via control CLI, falling back to a new window, then activates", () => {
+    const r = renderLaunch(DEFAULT_CONFIG, {
+      terminal: "otty-tab", agent: "claude", cwd: "/p", file: undefined, passFile: true,
+    });
+    expect(r).toEqual({ kind: "shell", cmd: `(otty tab new --cwd /p --command claude || otty open /p --command claude) && open -a Otty` });
+  });
+
+  it("renders otty-split to the right, falling back to a new window, then activates", () => {
+    const r = renderLaunch(DEFAULT_CONFIG, {
+      terminal: "otty-split", agent: "claude", cwd: "/p", file: undefined, passFile: true,
+    });
+    expect(r).toEqual({ kind: "shell", cmd: `(otty pane split --direction right --cwd /p --command claude || otty open /p --command claude) && open -a Otty` });
+  });
+
+  it("otty quotes a multi-word agent command into a single --command token", () => {
+    const cfg: Config = {
+      ...DEFAULT_CONFIG,
+      agents: { ...DEFAULT_CONFIG.agents, claude: { command: "claude", commandWithFile: "claude {file}" } },
+    };
+    const r = renderLaunch(cfg, {
+      terminal: "otty", agent: "claude", cwd: "/p", file: "/p/a b.ts", passFile: true,
+    });
+    expect(r).toEqual({ kind: "shell", cmd: `otty open /p --command "claude '/p/a b.ts'" && open -a Otty` });
+  });
 });
 
 describe("renderLaunch (applescript mode)", () => {
